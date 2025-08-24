@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulasi Aman dari rey — Anti-Phishing</title>
+  <style>
+    :root{
+      --bg:#0b0b0f;--fg:#e6e6f0;--accent:#30d5c8;--warn:#ff6b6b;--muted:#9aa3b2;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:min(680px,100%);background:rgba(255,255,255,0.06);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.08);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:24px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.08);font-size:12px;color:var(--muted)}
+    h1{margin:12px 0 8px;font-weight:800;letter-spacing:.2px;font-size:clamp(22px,3.8vw,32px)}
+    p{color:#cfd4dd;line-height:1.55}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    .btn{appearance:none;border:0;border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#062b27}
+    .btn-ghost{background:transparent;color:var(--fg);border:1px solid rgba(255,255,255,0.16)}
+    .hud{margin-top:18px;display:flex;align-items:center;gap:14px}
+    .spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.18);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(1turn)}}
+    .panel{margin-top:18px;border-top:1px dashed rgba(255,255,255,0.18);padding-top:16px;display:none}
+    .tips{display:grid;gap:10px}
+    .tip{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px}
+    .tip b{color:#fff}
+    .warn{color:var(--warn);font-weight:800}
+    .foot{margin-top:18px;color:var(--muted);font-size:12px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.08);}
+    .fake-screen{display:none;position:fixed;inset:0;background:#000;color:#0f0;z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .count{font-size:48px;font-weight:900}
+    .fullscreen-img{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.9);
+      z-index:10000;
+      align-items:center;
+      justify-content:center;
+      animation:fadeIn 0.5s ease forwards;
+    }
+    .fullscreen-img img{
+      max-width:90%;
+      max-height:90%;
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,.7);
+    }
+    .alarm-message {
+      color: var(--warn);
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      text-align: center;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes fadeIn{
+      from{opacity:0;}
+      to{opacity:1;}
+    }
+    @keyframes blink {
+      to { color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">Simulasi Aman by rey · Edukasi Anti-Phishing</span>
+      <h1>Jangan asal klik link! <span class="warn">Ini hanya simulasi.</span></h1>
+      <p>Halaman ini <b>TIDAK</b> akan me-restart HP Anda. Tujuannya untuk latihan keluarga/teman agar paham risiko membuka tautan asing. Saat tombol di bawah diklik, akan muncul <i>animasi</i> yang <b>meniru</b> proses restart (tanpa aksi nyata), lalu menampilkan tips keamanan.</p>
+
+      <div class="row">
+        <button id="btnStart" class="btn btn-primary">Mulai Simulasi “Restart”</button>
+        <button id="btnTips" class="btn btn-ghost">Lihat Tips Keamanan</button>
+      </div>
+
+      <div class="hud">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="muted">Gunakan ini hanya untuk edukasi yang <b>jelas dan berizin</b>.</div>
+      </div>
+
+      <div id="panel" class="panel">
+        <div class="tips">
+          <div class="tip"><b>1) Periksa alamat tautan</b><br><span class="muted">Tekan dan tahan link untuk melihat URL lengkap. Waspada domain mirip: contoh <span class="mono">whatsαpp.com</span> (α huruf Yunani) vs <span class="mono">whatsapp.com</span>.</span></div>
+          <div class="tip"><b>2) Aktifkan perlindungan browser</b><br><span class="muted">Chrome/Android: <b>Setelan → Privasi & keamanan → Penjelajahan aman</b> (gunakan perlindungan tingkat lanjut).</span></div>
+          <div class="tip"><b>3) Batasi instalasi aplikasi</b><br><span class="muted">Matikan “Sumber tidak dikenal”, gunakan Play Protect, dan update sistem rutin.</span></div>
+          <div class="tip"><b>4) Verifikasi via kanal resmi</b><br><span class="muted">Jika ada hadiah/OTP/minta data, <b>jangan</b> isi. Cek dulu lewat website/aplikasi resmi.</span></div>
+          <div class="tip"><b>5) Edukasi keluarga</b><br><span class="muted">Buat grup WhatsApp khusus “Waspada Link” untuk berbagi contoh tautan berbahaya.</span></div>
+        </div>
+        <div class="foot">Privasi: tidak ada data dikirim ke server. Simulasi lokal di perangkat Anda.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layar simulasi "restart" (palsu & aman) -->
+  <div id="fake" class="fake-screen" role="dialog" aria-live="assertive" aria-label="Simulasi restart (palsu)">
+    <div class="mono">Simulasi edukasi · <span id="userName"></span></div>
+    <div class="count" id="count">5</div>
+    <div class="mono" id="status">Menginisialisasi…</div>
+    <div class="pill">Ini hanyalah <b>simulasi</b>, tidak ada perubahan pada perangkat.</div>
+  </div>
+
+  <!-- Alarm fullscreen -->
+  <div id="fullscreenImg" class="fullscreen-img">
+    <div class="alarm-message">⚠️ ALARM BAHAYA! Jangan klik link sembarangan! ⚠️</div>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/Indonesian_warning_sign.svg" alt="Bahaya" />
+  </div>
+
+  <!-- Suara alarm bahaya -->
+  <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+  <script>
+    const btnStart = document.getElementById('btnStart');
+    const btnTips  = document.getElementById('btnTips');
+    const panel    = document.getElementById('panel');
+    const fake     = document.getElementById('fake');
+    const countEl  = document.getElementById('count');
+    const statusEl = document.getElementById('status');
+    const nameEl   = document.getElementById('userName');
+    const fullscreenImg = document.getElementById('fullscreenImg');
+    const alarmSound = document.getElementById('alarmSound');
+
+    try{
+      const u = new URLSearchParams(location.search).get('user');
+      if(u){ nameEl.textContent = "Untuk " + u; }
+    }catch(e){}
+
+    function vibrate(pattern){
+      if(navigator.vibrate){
+        try{ navigator.vibrate(pattern); }catch(e){}
+      }
+    }
+
+    btnStart.addEventListener('click', ()=>{
+      fake.style.display = 'flex';
+      vibrate([200,100,200,100,300]);
+      let n = 5;
+      countEl.textContent = n;
+      statusEl.textContent = 'Menyiapkan simulasi…';
+      const steps = ['Mematikan aplikasi latar…','Membersihkan cache…','Menyimpan sesi…','Menutup layanan…','Simulasi selesai.'];
+      let i = 0;
+      const t = setInterval(()=>{
+        n--; countEl.textContent = n;
+        statusEl.textContent = steps[i++] || steps[steps.length-1];
+        if(n <= 0){
+          clearInterval(t);
+          vibrate([100,80,100]);
+          setTimeout(()=>{
+            fake.style.display='none';
+            // Tampilkan alarm fullscreen
+            fullscreenImg.style.display = 'flex';
+            // Mainkan suara alarm bahaya beberapa kali
+            let alarmCount = 0;
+            function playAlarm() {
+              alarmSound.currentTime = 0;
+              alarmSound.play().catch(()=>{});
+              alarmCount++;
+              if (alarmCount < 5) setTimeout(playAlarm, 800);
+            }
+            playAlarm();
+            setTimeout(()=>{
+              fullscreenImg.style.display = 'none';
+              panel.style.display='block';
+              panel.scrollIntoView({behavior:'smooth'});
+            }, 4000);
+          }, 700);
+        }
+      }, 900);
+    });
+
+    btnTips.addEventListener('click', ()=>{
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    });
+  </script>
+</body>
+</html>
